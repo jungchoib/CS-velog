@@ -1,0 +1,35 @@
+name: Sync Velog Posts
+
+on:
+  workflow_dispatch: # GitHub 웹에서 수동 실행 테스트용 버튼
+  schedule:
+    - cron: '0 */3 * * *'  # 3시간마다 체크
+    - cron: '50 14 * * *'  # 매일 밤 23:50 (KST) 마감 체크
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install feedparser
+
+      - name: Run sync script
+        run: python scripts/sync_velog.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "jungchoib"
+          git config user.email "jungchoi1@naver.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "docs: sync velog posts" && git push)
